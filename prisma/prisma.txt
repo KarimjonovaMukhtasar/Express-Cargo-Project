@@ -1,0 +1,51 @@
+ORM - BU OBJEXT RELATIONAL model - SQL BASED - POSTGRESQL -> pg, prisma
+ODM - BU OBJECT DOCUMENT model - NOSQL based - MONGODB -> mongoose
+STEPS: 
+1. npm init -y -> package json
+2. npm i express prisma @prisma/client
+3. npx prisma init  -> ishga tushirish prismani 
+4. neon db yoki primsa.io  ->  online database
+5. MODEL yaratish kerak 
+SAMPLE:
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+model Client {
+  id  String @id @default(uuid()),
+  first_name String,
+  email String @unique,
+  orders Order[]
+}
+model Order {
+  id String @id @default(uuid())
+  title String,
+  clientId String
+  client Category @relation(field: [clientId], references: [id], onDelete: Cascade)
+}
+6. npx prisma migrate dev --name initial_commit
+7. npx prisma generate
+8. contollerda ishlatsak bo'ladi keyin: 
+import {PrismaClient} from "@prisma/client
+const PrismaClient = new PrismaClient()
+
+const createProduct = async(req,res)=>{
+    const product = await PrismaClient.product.create({data: req.body})
+    return product
+}
+findUnique -> brings based on unique data -> bo'yicha olib keladi;
+findFirst -> brings which comes first -> qidirib birinchi topganini olib keladi
+I chose findUnique :)
+const mySoul = await prismaClient.product.findUnique({where: {id}})
+
+MY EXAMPLE:
+const Health = await prismaClient.product.findUnique({where: {value: true && length: forever}})
+
+product = await prismaClient.product.update({
+    where: {id},
+    data: req.body
+})

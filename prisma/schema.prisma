@@ -1,0 +1,79 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  admin
+  client
+}
+
+model client {
+  id           String  @id @default(uuid())
+  full_name    String
+  phone_number String
+  address      String
+  location     String
+  email        String     @unique
+  role         UserRole  @default(client) 
+  orders       order[]
+}
+
+model currency_type {
+  id          String  @id @default(uuid())
+  name        String
+  description String?
+  orders      order[]
+}
+
+model status {
+  id          String      @id @default(uuid())
+  name        String
+  description String?
+  operations  operation[]
+}
+
+model admin {
+  id           String      @id @default(uuid())
+  full_name    String
+  user_name    String      @unique
+  password     String
+  phone_number String
+  email        String      @unique
+  tg_link      String      @unique
+  is_creator   Boolean?    @default(true)
+  is_active    Boolean?    @default(false)
+  description  String?
+  role         UserRole   @default(admin) 
+  operations   operation[]
+}
+
+model order {
+  id               String        @id @default(uuid())
+  client_id        String
+  client           client        @relation(fields: [client_id], references: [id], onDelete: Cascade)
+  product_link     String
+  quantity         BigInt       @default(1)
+  summa            Decimal?
+  currency_type_id String
+  currency_type    currency_type @relation(fields: [currency_type_id], references: [id], onDelete: Cascade)
+  truck            String
+  description      String?
+  operations       operation[]
+}
+
+model operation {
+  id             String   @id @default(uuid())
+  order_id       String
+  order          order    @relation(fields: [order_id], references: [id], onDelete: Cascade)
+  status_id      String
+  status         status   @relation(fields: [status_id], references: [id], onDelete: Cascade)
+  operation_date DateTime? @default(now())
+  admin_id       String
+  admin          admin    @relation(fields: [admin_id], references: [id], onDelete: Cascade)
+  description    String?
+}
